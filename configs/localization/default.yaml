@@ -1,4 +1,4 @@
-# Cage localization (docs/cage_localization_plan.md), loaded by
+# Cage localization (docs/localization.md), loaded by
 # ctrl_weld.localization.params.LocalizationParams.load("default").
 # Units: m, rad unless a key says _deg. Frames: world = robot base (z up);
 # cage = model frame of the cage config (x along the long side, z up, z = 0 at

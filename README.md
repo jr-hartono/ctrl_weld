@@ -1,16 +1,20 @@
 # ctrl_weld
 
-Find every open crossing on a partly tied rebar cage and reach each one with an ABB cobot's weld head at a good angle, without collisions. Hackathon prep for the nesseler reinforcement challenge.
+Find every open crossing on a partly tied rebar cage and reach each one with an ABB cobot's weld head at a good angle, without collisions. Built for the Weld the Cage challenge at the Construction Robotics Hackathon 2026 by CTRL e.V.
 
-**Status:** P1–P4 done: scaffold, cage generator, robot cell description, MuJoCo sim node and live Rerun twin. Perception v0 (P5) runs on synthetic scans (`make eval`). Real robot (CRB 15000-12/1.27) connects over EGM with `make real` (runbook: [`docs/real_robot.md`](docs/real_robot.md)); the D405 camera SDK and ROS driver are in the image ([`docs/camera.md`](docs/camera.md)); next: perception ROS node on sim frames, then weld poses + planning (P6). See [`PLAN.md`](PLAN.md) for the roadmap and [`AGENTS.md`](AGENTS.md) for conventions.
+The robot scans the cage with the depth camera, matches the point cloud to the supplied CAD model of the cage and finds its pose, measures each planned crossing close up and moves the torch into a tilted weld pose, in the MuJoCo sim and on the real ABB GoFa CRB 15000 over EGM. An operator web UI and a Rerun digital twin show the progress.
+
 
 ## Pipeline
 ```
- wrist RGB-D ─► scan fusion ─► bar fitting ─► crossings ─► open/tied/welded ─► weld poses ─► MoveIt ─► FollowJointTrajectory
- (sim or real)   (base frame)    (cylinders)     (pairs)        classification       (cone sampling)   (collision-free)   (sim or ABB)
+ IFC / GLB ─► cage model ─► tie/weld split ─┐
+                                            ▼
+ wrist depth ─► survey scan ─► cage pose (grid-aware fit) ─► per crossing: close-up ─► weld pose ─► MoveIt ─► FollowJointTrajectory
+ (sim or real)  (3 views)      OK / AMBIGUOUS / FAILED                    (2 bar fits)  (35° tilt)   (collision-free)  (sim or ABB EGM)
                                                                                                                          │
-                                         Rerun digital twin: robot, clouds, bars, crossings, plans ◄─────────────────────┘
+                           Operator web UI + Rerun digital twin: robot, cloud, cage, crossings by state ◄────────────────┘
 ```
+How it works and the operator procedure: [`docs/localization.md`](docs/localization.md).
 
 ## Quickstart (Docker only)
 Requires Docker with Compose and the NVIDIA Container Toolkit. No host ROS install is used.
@@ -29,6 +33,12 @@ make viz-fake                          # live twin node fed by fake ROS sources 
 make sim CAGE=beam SIM_ARGS="twin:=true"  # MuJoCo sim + live twin (same URL)
 make sim-smoke                         # headless sim check: joint states, camera, trajectory, ground truth
 make sim CAGE=st1000 CELL=test_stand_short  # lab test stand: real cage on sawhorses, robot at the short side (or test_stand_long)
+
+# Cage localization and weld visits (docs/localization.md)
+make loc-sim LOC_ARGS='as_built:={"shift":0.1}'  # sim + move_group + localize node, cage moved 0.1 m
+make localize                          # one round: scan, cage pose, close-ups, weld poses
+make ui                                # operator web UI at http://localhost:8090
+make eval-loc CAGE=st1000 CELL=test_stand_short SEEDS=0-19  # localization metrics on perturbed cages
 
 # Real robot over EGM (docs/real_robot.md)
 make real-mock                         # real stack with mock hardware (no robot)
@@ -55,7 +65,7 @@ make calib-solve SESSION=s1 APPLY=1    # tool0 -> camera, written into configs/c
 | Weld head | parametric primitives on `tool0` | `ctrl_weld_description` |
 | ROS names | `configs/topics.yaml` | remap at launch |
 
-The industrial problem and metrics: [`docs/challenge.md`](docs/challenge.md). How the demo finds the cage pose: [`docs/cage_localization_plan.md`](docs/cage_localization_plan.md). Lab test stand in the sim: [`docs/test_stand.md`](docs/test_stand.md). Worker UI and demo plan: [`docs/worker_workflow.md`](docs/worker_workflow.md).
+The industrial problem and metrics: [`docs/challenge.md`](docs/challenge.md). How the robot finds the cage and visits the crossings: [`docs/localization.md`](docs/localization.md). Lab test stand in the sim: [`docs/test_stand.md`](docs/test_stand.md). Digital twin: [`docs/twin.md`](docs/twin.md).
 
 Pinned versions: [`docs/VERSIONS.md`](docs/VERSIONS.md). Decisions: [`docs/decisions/`](docs/decisions/).
 

@@ -142,7 +142,7 @@ We classify each crossing as **open**, **tied** (wire) or **welded**, and each o
 | Position error | distance from detected to true crossing point | ≤ 3 mm (see 7.2) | Torch accuracy. |
 | Gap error | measured gap − true gap | ≤ ±0.5 mm | The reject decision depends on it. |
 
-Our perception v0 on synthetic scans (not the real cage) reached open recall 0.97 / 0.98, open precision 0.83 / 0.86 and a median position error of 0.25 mm (see `PLAN.md` and `data/runs/RUNS.md`). **[measured, synthetic only]**
+Our perception v0 on synthetic scans (not the real cage) reached open recall 0.97 / 0.98, open precision 0.83 / 0.86 and a median position error of 0.25 mm (see `data/runs/RUNS.md`). **[measured, synthetic only]**
 
 ### 7.2 Positional accuracy at the torch
 
@@ -155,7 +155,7 @@ Error sources:
 | Robot pose repeatability (GoFa CRB 15000-12/1.27) | 0.02 mm | [source] ABB datasheet |
 | Robot absolute accuracy | not known for our unit; ABB's optional "Ultra Accuracy" gives 0.1 mm | [source] / [unverified] |
 | D405 depth accuracy | ±2 % at 50 cm (±10 mm); ideal range 7 to 50 cm | [source] Intel datasheet |
-| Hand-eye calibration | two sessions agreed within 3.6 mm / 0.34° | [measured] PLAN.md |
+| Hand-eye calibration | two sessions agreed within 3.6 mm / 0.34° | [measured] `data/runs/RUNS.md` |
 | Plan vs real bar position | some mm to cm | [nesseler] |
 
 Conclusion **[estimate]**: a single far scan is not enough. The calibration error alone (3.6 mm) uses up the 3 mm budget. We need a close-up look at each crossing (camera at about 10 to 20 cm, where the D405 is far better than at 50 cm) and we should correct the torch target relative to the bars seen in that close-up view.

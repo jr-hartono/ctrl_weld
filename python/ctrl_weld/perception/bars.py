@@ -246,16 +246,6 @@ def _line_dist(
     return np.linalg.norm(perp, axis=1), t
 
 
-def fit_circle_2d(xy: NDArray[np.float64]) -> tuple[NDArray[np.float64], float]:
-    """Algebraic (Kasa) circle fit: centre (2,), radius."""
-    A = np.column_stack([xy[:, 0], xy[:, 1], np.ones(len(xy))])
-    b = -(xy**2).sum(axis=1)
-    sol, *_ = np.linalg.lstsq(A, b, rcond=None)
-    cx, cy = -sol[0] / 2, -sol[1] / 2
-    r2 = cx * cx + cy * cy - sol[2]
-    return np.array([cx, cy]), float(np.sqrt(max(r2, 0.0)))
-
-
 def fit_cylinder(
     points: NDArray[np.float64],
     c0: Vec3,

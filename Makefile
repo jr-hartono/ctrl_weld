@@ -15,12 +15,8 @@ COLCON_FLAGS ?= --symlink-install
 
 .DEFAULT_GOAL := help
 
-define DEFERRED
-	@printf '%s: not implemented yet (%s, see PLAN.md)\n' "$@" "$(1)"
-endef
-
 .PHONY: help setup build doctor test test-py test-ros lint format shell up down clean \
-        urdf moveit-config sim sim-smoke viz viz-fake viz-demo eval eval-loc loc-sim localize loc-smoke loc-node loc-go loc-abort loc-replay demo \
+        cage urdf moveit-config sim sim-smoke viz viz-fake viz-demo eval eval-loc loc-sim localize loc-smoke loc-node loc-go loc-abort loc-replay ui \
         real real-mock egm-fake jog egm-proto \
         camera-udev camera-list camera-snap camera-view camera camera-ros-snap camera-viewer \
         calib-capture calib-solve calib-detect robot-state egm-safety-test
@@ -209,6 +205,3 @@ calib-solve: ## Solve tool0 -> camera from data/calib/$(SESSION); APPLY=1 writes
 
 calib-detect: ## Check the checkerboard config on one image: IMAGE=path.png (writes *_corners.png).
 	$(RUN) python3 -m ctrl_weld.calib.cli detect $(IMAGE)
-
-demo: ## Full sim run: scan, detect, plan, execute.
-	$(call DEFERRED,Phase 6)

@@ -6,7 +6,7 @@ the layer by height (``"top"`` / ``"bottom"``; one layer is ``"top"``), ``i``
 and ``j`` by rank of the x and y coordinate within the layer (cage frame,
 positions within ``tol`` share a rank).
 
-:func:`weld_split` is the default split of ``docs/worker_workflow.md``: workers
+:func:`weld_split` is the default tie/weld split (``docs/localization.md`` 3.5): workers
 tie every **edge** crossing (first or last row or column of its layer); the
 robot welds the **inner checkerboard** (``i + j`` odd by default, operator
 2026-11-29; ``parity=0`` gives the pattern that lines up with the corners); the

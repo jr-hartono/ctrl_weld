@@ -1,15 +1,11 @@
-"""Hover visits of measured crossings (localization test, plan M4/M5).
+"""TCP targets and visit order for measured crossings.
 
-For the localization test the robot only shows where it thinks each crossing
-is: the TCP goes **top-down** (TCP +z = -normal) to a hover point
-``clearance`` above the top of the upper bar, dwells and retracts. The tilted
-welding pose comes with the weld pose planner (Phase 6).
-
-* :func:`hover_target` -- the TCP pose for one measured crossing;
+* :func:`hover_target` -- a **top-down** pose (TCP +z = -normal)
+  ``clearance`` above the top of the upper bar, to show where a crossing is;
+* :func:`weld_targets` -- the tilted welding poses (docs/localization.md 3.6);
 * :func:`visit_order` -- nearest-neighbour + 2-opt order of the targets from
   the current TCP position (shortest in-plane path);
-* :func:`camera_to_tcp` -- the fixed ``T_cam_tcp`` of the cell URDF, to turn a
-  survey camera pose into a TCP goal.
+* :func:`grid_order` -- snake order over the crossing grid.
 
 Frames: world = robot base; TCP = ``weld_tcp`` (+z out of the nozzle).
 Units: m, rad.
@@ -23,8 +19,8 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
-from ctrl_weld.geometry import invert_transform, unit
-from ctrl_weld.localization.refine import OK, RefinedCrossing
+from ctrl_weld.geometry import unit
+from ctrl_weld.localization.refine import RefinedCrossing
 
 
 @dataclass(frozen=True)
@@ -122,21 +118,6 @@ def weld_targets(
     return out
 
 
-def hover_targets(
-    crossings: Sequence[RefinedCrossing],
-    radius: dict[int, float],
-    clearance: float = 0.010,
-    approach: float = 0.05,
-    x_hint: Sequence[float] = (1.0, 0.0, 0.0),
-) -> list[HoverTarget]:
-    """Targets for the OK crossings; ``radius`` maps bar id -> radius [m]."""
-    return [
-        hover_target(r, radius[r.bar_ids[1]], clearance, approach, x_hint)
-        for r in crossings
-        if r.status == OK and r.point is not None
-    ]
-
-
 def _two_opt(order: list[int], D: NDArray) -> list[int]:
     best = order[:]
     improved = True
@@ -218,17 +199,10 @@ def grid_order(
     return best + visit_order(off, end)
 
 
-def camera_to_tcp(T_world_cam: NDArray, T_world_tcp: NDArray) -> NDArray:
-    """``T_cam_tcp`` from the camera and TCP poses at any one joint state."""
-    return invert_transform(T_world_cam) @ T_world_tcp
-
-
 __all__ = [
     "HoverTarget",
-    "camera_to_tcp",
     "grid_order",
     "hover_target",
-    "hover_targets",
     "visit_order",
     "weld_targets",
 ]

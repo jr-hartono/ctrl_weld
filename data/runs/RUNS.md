@@ -20,3 +20,6 @@ One line per measured run: date, git commit, command, seed(s), result.
 | 2026-11-28 | (M2) | same, `LOC_ARGS="--gaps 6"` (bowed outer bar, gap 5-8 mm, gap_limit 3 mm) | 0-19 | 18/18 seen planted gaps SKIP "gap" (measured ~20% low: 5.9 -> 4.7 mm), false OK 0, OK error p95 0.69 / max 1.1 mm |
 | 2026-11-28 | (M2) | same, `LOC_ARGS="--missing 3 --sag 0.015"` | 0-19 | Global 19 OK + 1 AMBIGUOUS. 148/148 covered crossings on missing bars SKIP (143 "bar missing"), false OK 0, OK error p95 0.73 / max 1.5 mm, recall 0.88 |
 | 2026-11-28 | (M2) | survey step 0.40/0.26 (15 views, new default) and 0.45/0.30 (11 views) | 0-19 | 15 views: 601 seen, OK 551, recall 0.92, false OK 0, error p95 0.69 / max 2.8 mm. 11 views: 500 seen, OK 447, recall 0.89, false OK 0, max 2.3 mm. Global pose 20/20 in both |
+| 2026-11-27 | - | `make egm-fake` + `make real` + `make jog` (fake ABB controller) | - | EGM at about 250 Hz; jog of 5 deg reached to 0.001 deg |
+| 2026-11-27 | - | `pytest tests/unit/test_calib.py` (synthetic hand-eye, 0.2 px corner noise) | - | tool0 -> camera error < 1 mm / 0.1 deg |
+| 2026-11-28 | - | `make calib-solve SESSION=s1 APPLY=1`, then `SESSION=s2` (board moved), real D405 on the GoFa | - | s1 applied; s2 agrees with s1 within 3.6 mm / 0.34 deg |

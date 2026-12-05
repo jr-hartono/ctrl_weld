@@ -1,6 +1,6 @@
 # Cage localization and weld visits
 
-This document explains how the robot finds the rebar cage and its crossings, and how it then goes to each crossing in the weld pose. The second half is the procedure for the operator. The design is in [`cage_localization_plan.md`](cage_localization_plan.md).
+This document explains how the robot finds the rebar cage and its crossings, and how it then goes to each crossing in the weld pose. The second half is the procedure for the operator.
 
 ## 1. What the program does
 
@@ -103,6 +103,12 @@ The RAPID limit must be higher than the joint speed in MoveIt. If the robot fall
 After the last crossing, the robot goes to the middle scan pose. The same happens after an AMBIGUOUS scan. The report of the round is in `report.json` in the save directory, together with the scan images.
 
 If you run `make loc-abort` during the visits, the robot finishes the current crossing and its retreat. Then it goes to the middle scan pose. If you run it during the scan, the robot stops before the next move.
+
+### 3.9 Design choices
+
+- **The model is a prior, the measurement is the truth.** The cage model (IFC or the organizers' GLB) gives crossing IDs, search windows and the expected visibility. Every torch target comes from a local measurement of the two real bars.
+- **Rejected alternatives:** FPFH + RANSAC registration (thin periodic bars give near-identical descriptors everywhere); plain ICP to the model (it locks onto the wrong bar when the first guess is more than half a bar spacing off); a checkerboard on the cage (the loose board says nothing about the bars to within millimetres); model-free detection only (perception v0: no IDs and no way to tell what is missing; it stays as `make eval`).
+- **Accuracy target:** wire tip within 3 mm of the real crossing and torch axis within 5 degrees. Measured numbers are in `data/runs/RUNS.md`.
 
 ## 4. Robot positions
 
