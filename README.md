@@ -4,6 +4,7 @@ Find every open crossing on a partly tied rebar cage and reach each one with an 
 
 The robot scans the cage with the depth camera, matches the point cloud to the supplied CAD model of the cage and finds its pose, measures each planned crossing close up and moves the torch into a tilted weld pose, in the MuJoCo sim and on the real ABB GoFa CRB 15000 over EGM. An operator web UI and a Rerun digital twin show the progress.
 
+https://github.com/user-attachments/assets/755c4c4e-f8fd-423e-8d6b-618bb2d2119f
 
 ## Pipeline
 ```
