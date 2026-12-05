@@ -1,10 +1,15 @@
 # ctrl_weld
 
-Find every open crossing on a partly tied rebar cage and reach each one with an ABB cobot's weld head at a good angle, without collisions. Built for the Weld the Cage challenge at the Construction Robotics Hackathon 2026 by CTRL e.V.
+**Team ConstructCrew** · [Construction Robotics Hackathon 2026](https://ctrl-rwth.de/events/ctrl-hackathon-2026) (27–29 Nov) by the Construction Technology and Robotics Laboratory (CTRL e.V.) · Challenge *Weld the Cage* by nesseler
 
-The robot scans the cage with the depth camera, matches the point cloud to the supplied CAD model of the cage and finds its pose, measures each planned crossing close up and moves the torch into a tilted weld pose, in the MuJoCo sim and on the real ABB GoFa CRB 15000 over EGM. An operator web UI and a Rerun digital twin show the progress.
+🏆 **Winner of the "Cleanest Code" prize, sponsored by OpenAI**
+
+An ABB cobot with a wrist-mounted depth camera scans the rebar cage, matches it to the cage's CAD model and moves a weld torch to each planned crossing at a tilted weld angle, without collisions. It runs in a MuJoCo simulation and on the real robot.
 
 https://github.com/user-attachments/assets/755c4c4e-f8fd-423e-8d6b-618bb2d2119f
+
+## How it works
+The robot scans the cage with the D405 depth camera from three poses and fits the point cloud to the CAD model (IFC or GLB) to find the cage pose. For each planned crossing it takes a close-up, measures the two real bars, and moves the torch straight into a 35° weld pose. An operator web UI and a Rerun digital twin show the progress.
 
 ## Pipeline
 ```
@@ -69,5 +74,3 @@ make calib-solve SESSION=s1 APPLY=1    # tool0 -> camera, written into configs/c
 The industrial problem and metrics: [`docs/challenge.md`](docs/challenge.md). How the robot finds the cage and visits the crossings: [`docs/localization.md`](docs/localization.md). Lab test stand in the sim: [`docs/test_stand.md`](docs/test_stand.md). Digital twin: [`docs/twin.md`](docs/twin.md).
 
 Pinned versions: [`docs/VERSIONS.md`](docs/VERSIONS.md). Decisions: [`docs/decisions/`](docs/decisions/).
-
-Demo Recording and Other Videos: https://drive.google.com/drive/folders/1f3CqkAsy64bNd_29GK98FvaqCUIBtx-d
